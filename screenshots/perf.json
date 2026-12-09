@@ -1,0 +1,28 @@
+{
+  "cinematic": {
+    "avg_frame_ms_software_renderer": 5485.8,
+    "draw_calls": 2618,
+    "objects": 2642,
+    "primitives": 4307906
+  },
+  "closeup": {
+    "avg_frame_ms_software_renderer": 5082.9,
+    "draw_calls": 1972,
+    "objects": 1981,
+    "primitives": 4125822
+  },
+  "scene": {
+    "adapter": "llvmpipe (LLVM 20.1.2, 256 bits)",
+    "instanced_pieces": 2318,
+    "lights": 17,
+    "multimesh_nodes": 85,
+    "shadowed_lights": 9,
+    "video_memory_mb": 732.7
+  },
+  "tactical": {
+    "avg_frame_ms_software_renderer": 5396.0,
+    "draw_calls": 3075,
+    "objects": 3143,
+    "primitives": 4979684
+  }
+}

@@ -3,13 +3,15 @@ extends Node
 ## Automated screenshot + performance capture, used to produce the delivery
 ## images.  Run:  godot --path . -- --capture=shots --res=2560x1440
 ## Optional: --only=name1,name2 to render a subset, --quick to skip the
-## post-off comparisons and timing (fast iteration).
+## post-off comparisons and timing (fast iteration), --perf to only time
+## the selected views (no images).
 
 var main: Node
 var dir := ""
 var only: PackedStringArray = []
 var stats := {}
 var quick := false
+var perf_only := false
 
 
 func run(m: Node, out_dir: String) -> void:
@@ -20,6 +22,8 @@ func run(m: Node, out_dir: String) -> void:
 			only = a.substr(7).split(",")
 		if a == "--quick":
 			quick = true
+		if a == "--perf":
+			perf_only = true
 	DirAccess.make_dir_recursive_absolute(dir)
 	main.ui.root.visible = false
 	await _frames(30)
@@ -40,6 +44,9 @@ func run(m: Node, out_dir: String) -> void:
 			continue
 		_set_view(s[1], s[2])
 		await _frames(18)
+		if perf_only:
+			stats[s[0]] = await _measure(10)
+			continue
 		await _save(s[0] + "_post")
 		if quick:
 			continue
@@ -106,6 +113,9 @@ func _measure(n: int) -> Dictionary:
 		"draw_calls": RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
 		"objects": RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME),
 		"primitives": RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME),
+		"draw_calls_main_pass": get_viewport().get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE, Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME),
+		"draw_calls_shadow_passes": get_viewport().get_render_info(Viewport.RENDER_INFO_TYPE_SHADOW, Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME),
+		"primitives_main_pass": get_viewport().get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE, Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME),
 	}
 
 
