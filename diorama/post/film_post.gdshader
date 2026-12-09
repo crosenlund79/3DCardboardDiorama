@@ -9,11 +9,11 @@ uniform sampler2D screen_tex : hint_screen_texture, filter_linear_mipmap;
 uniform bool grade_on = true;
 uniform float saturation = 0.8;
 uniform float contrast = 1.05;
-uniform float lift = 0.022;
+uniform float lift = 0.015;
 uniform vec3 lift_color : source_color = vec3(0.12, 0.14, 0.2);
-uniform vec3 shadow_tint : source_color = vec3(0.36, 0.44, 0.58);
-uniform vec3 highlight_tint : source_color = vec3(1.0, 0.84, 0.64);
-uniform float split = 0.32;
+uniform vec3 shadow_tint : source_color = vec3(0.45, 0.5, 0.6);
+uniform vec3 highlight_tint : source_color = vec3(0.64, 0.56, 0.45);
+uniform float split = 0.45;
 
 uniform bool vignette_on = true;
 uniform float vignette = 0.42;

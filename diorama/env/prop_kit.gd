@@ -549,7 +549,7 @@ func _ritual() -> void:
 	for x in [12.15, 14.85]:
 		_brazier(Vector3(x, 0, 1.3), x < 13.0)
 	# great round pillars
-	for p in [Vector2(11.0, 1.0), Vector2(16.0, 1.0), Vector2(11.0, 7.0), Vector2(16.0, 7.0)]:
+	for p in [Vector2(11.0, 1.0), Vector2(16.0, 1.0)]:
 		_round_pillar(Vector3(p.x, 0, p.y))
 	# banners on the back wall
 	banner(Vector3(11.9, 1.22, 0.16), Vector3(0, 0, 1), BANNER_EYE)

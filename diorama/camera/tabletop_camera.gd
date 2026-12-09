@@ -35,7 +35,7 @@ var _drag_orbit := false
 var _drag_pan := false
 
 var presets := {
-	"tactical": {"target": Vector3(9.6, 0.0, 3.8), "yaw": deg_to_rad(0.0), "pitch": deg_to_rad(64.0), "distance": 13.5, "ortho": false},
+	"tactical": {"target": Vector3(9.6, 0.0, 3.4), "yaw": deg_to_rad(0.0), "pitch": deg_to_rad(52.0), "distance": 12.5, "ortho": false},
 	"cinematic": {"target": Vector3(10.9, 0.3, 4.3), "yaw": deg_to_rad(-25.0), "pitch": deg_to_rad(29.0), "distance": 7.0, "ortho": false},
 	"closeup": {"target": Vector3(13.1, 0.45, 4.9), "yaw": deg_to_rad(-74.0), "pitch": deg_to_rad(15.0), "distance": 2.6, "ortho": false},
 }
