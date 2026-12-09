@@ -15,6 +15,19 @@ the look and the animation.
 |---|---|
 | ![](screenshots/tactical_post.png) | ![](screenshots/closeup_post.png) |
 
+| UI | Character prints (front / back) |
+|---|---|
+| ![](screenshots/frames/ui_overview.png) | ![](screenshots/character_prints.png) |
+
+More in [`screenshots/`](screenshots/):
+
+* the three presets with post-processing on (`*_post.png`) and off
+  (`*_raw.png`), at 2560×1440;
+* five alternate angles (`angle_*.png`) and whole-set overviews in
+  perspective and orthographic;
+* eight animation frames (`frames/anim_*.png`, also combined in
+  `animation_sheet.png`).
+
 ## What is in it
 
 * **Six characters**: Knight, Ranger, Wizard, Rogue, Ratman warrior and
@@ -42,8 +55,9 @@ the look and the animation.
 
 ## Running
 
-* **Windows build**: unzip `builds/TabletopDiorama-windows.zip` and run
-  `TabletopDiorama.exe`. It needs a GPU with Vulkan support.
+* **Windows build**: unzip `builds/TabletopDiorama-windows.zip` (44 MB)
+  and run `TabletopDiorama.exe`. It needs a GPU with Vulkan support.
+  `TabletopDiorama.console.exe` runs the same build with a log window.
 * **From source**: open `project.godot` in **Godot 4.5.x** (standard
   build) and press F5. The main scene is `demo/main.tscn`.
 
@@ -121,11 +135,40 @@ python3 tools/art/build_textures.py            # art/textures/*
 python3 tools/art/build_characters.py --preview sheet.png   # contact sheet
 ```
 
-## Regenerating screenshots
+## Regenerating screenshots and timings
 
 ```bash
 godot --path . --resolution 2560x1440 -- --capture=screenshots
 ```
 
-Add `--only=cinematic,closeup` to render a subset of shots, and `--quick`
-to skip the comparison shots and timing.
+Flags (after `--`):
+
+* `--only=cinematic,closeup` renders a subset of shots (`ui` and `anim`
+  are names too);
+* `--quick` skips the post-off comparisons and timing;
+* `--perf` times the selected views and writes `perf.json` without saving
+  images.
+
+Add `--fixed-fps 30` (before `--`) for deterministic animation frames.
+
+## Self-assessment against the brief
+
+*Does this look like a beautifully crafted tabletop game brought to life?*
+
+**What works:**
+
+* **The physical miniature.** Cream die-cut borders, card thickness
+  visible when figures turn, lathed bases with team colours, and figures
+  that rock on the base rim and tip over onto the card.
+* **The set reads as a hand-built model.** Individual bricks and
+  flagstones with dry-brushed edges, a plinth floating in darkness, and
+  cut-away walls.
+* **Lighting stays readable.** Warm torchlight carries the image against
+  cool shadows, and switching post-processing off (`*_raw.png`) shows the
+  scene does not depend on darkness.
+
+**Where it falls short of the reference:**
+
+* **Character painting.** The art is code-painted, so it is cleaner and
+  more graphic than a commissioned painting. The pipeline accepts real art
+  as a drop-in replacement; see [docs/LIMITATIONS.md](docs/LIMITATIONS.md).

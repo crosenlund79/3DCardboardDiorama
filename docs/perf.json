@@ -1,0 +1,46 @@
+{
+  "cinematic": {
+    "avg_frame_ms_software_renderer": 1885.2,
+    "draw_calls": 2620,
+    "draw_calls_main_pass": 244,
+    "draw_calls_shadow_passes": 2375,
+    "objects": 2643,
+    "primitives": 4308308,
+    "primitives_main_pass": 138428
+  },
+  "closeup": {
+    "avg_frame_ms_software_renderer": 1700.6,
+    "draw_calls": 1970,
+    "draw_calls_main_pass": 136,
+    "draw_calls_shadow_passes": 1833,
+    "objects": 1979,
+    "primitives": 4124030,
+    "primitives_main_pass": 115298
+  },
+  "overview": {
+    "avg_frame_ms_software_renderer": 1847.3,
+    "draw_calls": 3226,
+    "draw_calls_main_pass": 377,
+    "draw_calls_shadow_passes": 2848,
+    "objects": 3302,
+    "primitives": 5014212,
+    "primitives_main_pass": 189928
+  },
+  "scene": {
+    "adapter": "llvmpipe (LLVM 20.1.2, 256 bits)",
+    "instanced_pieces": 2318,
+    "lights": 17,
+    "multimesh_nodes": 85,
+    "shadowed_lights": 9,
+    "video_memory_mb": 323.4
+  },
+  "tactical": {
+    "avg_frame_ms_software_renderer": 2080.4,
+    "draw_calls": 3073,
+    "draw_calls_main_pass": 306,
+    "draw_calls_shadow_passes": 2766,
+    "objects": 3144,
+    "primitives": 4979796,
+    "primitives_main_pass": 172720
+  }
+}

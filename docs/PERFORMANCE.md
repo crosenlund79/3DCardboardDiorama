@@ -13,21 +13,38 @@ the CPU under Xvfb. As a result:
   representative.** They come straight from `RenderingServer` and do not
   depend on the device.
 
-`perf.json` is written by `demo/capture_runner.gd`, which averages 20
-frames per preset. Run it yourself on real hardware with:
+`perf.json` is written by `demo/capture_runner.gd`, which averages 10 frames per
+view (`--perf`) or 20 in a full capture. Run it yourself on real hardware with:
 
 ```bash
-godot --path . -- --capture=out --only=tactical,cinematic,closeup
+godot --path . -- --capture=out --perf --only=tactical,cinematic,closeup,overview
 ```
 
 The in-app overlay (top left) shows the same counters live: FPS, frame
 time, draw calls and triangles.
 
-## Results (Forward+, 2560×1440, all effects on)
+## Results (Forward+, 1280×720, all effects on; counts are resolution-independent)
 
-PERF_TABLE
+| View | Draw calls total | …main pass | …shadow passes | Primitives total | …main pass | Software frame (ms) |
+|---|---|---|---|---|---|---|
+| Tactical | 3 073 | 306 | 2 766 | 4.98 M | 173 k | 2 080 |
+| Cinematic | 2 620 | 244 | 2 375 | 4.31 M | 138 k | 1 885 |
+| Close-up | 1 970 | 136 | 1 833 | 4.12 M | 115 k | 1 701 |
+| Overview (whole set) | 3 226 | 377 | 2 848 | 5.01 M | 190 k | 1 847 |
 
-Scene totals: SCENE_LINE
+Raw data: [`docs/perf.json`](perf.json). The run at 2560×1440 that produced
+the screenshots is in `screenshots/perf.json` (same counts, about 5.1–5.5 s
+per frame on the CPU).
+
+**The key observation: the visible scene is cheap; the shadow maps are
+not.** The camera pass costs only 136–377 draw calls and 115–190 k
+triangles. About 90 % of draw calls and about 96 % of primitives come from
+the omni-light shadow cubemaps. Each shadowed torch renders up to six faces,
+and every MultiMesh batch that touches a face is drawn whole, because Godot
+culls a MultiMesh by its combined AABB, not per instance. Since the
+batches span the entire set, nearly every batch lands in every cube face.
+
+Scene totals: 2 318 batched pieces in 85 MultiMesh nodes, 17 lights (8 shadowed omni lights plus the directional key light), about 323 MB of VRAM at 720p.
 
 ### What the optimisation pass changed
 
@@ -36,9 +53,10 @@ batched everything that repeats:
 
 | | First build | After optimisation |
 |---|---|---|
-| Draw calls (Cinematic) | ~3 500–4 700 | DC_AFTER |
-| Primitives (Tactical) | ~6.4 M | PRIM_AFTER |
-| Shadow-casting lights | 11 | SHADOWED_AFTER |
+| Draw calls, total (Cinematic) | ~3 500–4 700 | 2 620 (244 in the main pass) |
+| Primitives, total (Tactical) | ~6.4 M | 4.98 M (173 k in the main pass) |
+| Shadow-casting lights | 11 | 9 (8 omni + key) |
+| MultiMesh nodes | 175 | 85 |
 
 Changes:
 
@@ -65,18 +83,24 @@ Changes:
 Ranked by expected cost at 1440p on a mid-range GPU (GTX 1660 / RX 6600
 class):
 
-1. **Omni-light shadow maps.** Eight cube-map shadow casters re-render
-   nearby geometry six times each, but only when the light or the geometry
-   changes. The flicker jitters light *position* by about 1 cm, which forces
-   re-renders. *Lever:* turn off the jitter, use dual-paraboloid shadows,
-   or use a smaller atlas.
+1. **Omni-light shadow maps.** As measured above, these are about 90 % of
+   the draw calls and almost all of the triangles. Godot only re-renders a
+   shadow cubemap when the light or the geometry in it changes, but the
+   flicker jitters each torch's *position* by about 1 cm, so all eight
+   re-render every frame. *Levers, in order of payoff:*
+   * chunk the MultiMesh batches per room, so a torch's cube faces only
+     draw nearby pieces (estimated 4–6× fewer shadow triangles);
+   * drop the positional jitter (energy flicker alone still reads well),
+     so shadow maps can be cached;
+   * use `omni_shadow_mode = DUAL_PARABOLOID` (two passes instead of six);
+   * use the *Shadows* toggle in the UI.
 2. **SSAO, SSIL and volumetric fog.** These are fixed per-pixel costs,
    each about 0.5–1.5 ms at 1440p. *Lever:* toggles in the UI, or half
    resolution (`rendering/environment/ssao/half_size`, which is the
    default).
 3. **Depth of field and glow.** Both are cheap at their current quality.
-4. **Geometry.** A few million primitives in batched instances is well
-   within the budget of any Vulkan-class GPU.
+4. **Geometry in the main pass.** 115–190 k triangles in 136–377 draw
+   calls is trivial for any Vulkan-class GPU.
 
 The expected result is a comfortable **60 fps at 1080p–1440p on
 mid-range hardware** with everything on, and a large margin with
@@ -90,10 +114,13 @@ geometry. Bricks and tiles batch per material, so a dungeon ten times
 larger adds instances to existing MultiMeshes rather than draw calls. The
 main things to add:
 
-* **Spatial chunking.** Today each `(mesh, material)` pair is one
-  MultiMesh across the whole set, which is ideal for a diorama but defeats
-  frustum culling in a large level. Batching per room or per 8×8-tile
-  chunk keeps the batches and lets culling work.
+* **Spatial chunking (the first thing to do).** Today each
+  `(mesh, material)` pair is one MultiMesh across the whole set. That gives
+  the fewest draw calls for one diorama, but it defeats frustum and shadow
+  culling, as the shadow-pass numbers above show. Batching per room or per
+  8×8-tile chunk keeps the batches and lets culling work.
+  `InstanceBatcher.build()` is the only place that needs to change (key the
+  dictionary by chunk as well).
 * **Light management.** Godot's clustered Forward+ handles hundreds of
   unshadowed lights. Keep only the eight or so closest torches as shadow
   casters by toggling `shadow_enabled` on camera distance, or use
