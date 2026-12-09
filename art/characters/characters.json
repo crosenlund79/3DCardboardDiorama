@@ -1,0 +1,82 @@
+{
+ "knight": {
+  "id": "knight",
+  "name": "Sir Aldric",
+  "title": "Knight of the Ember Gate",
+  "portrait": [
+   215,
+   60,
+   385,
+   330
+  ],
+  "team": "hero",
+  "ranged": false
+ },
+ "ranger": {
+  "id": "ranger",
+  "name": "Wren Ashvale",
+  "title": "Warden of the Greywood",
+  "portrait": [
+   200,
+   110,
+   400,
+   360
+  ],
+  "team": "hero",
+  "ranged": true
+ },
+ "wizard": {
+  "id": "wizard",
+  "name": "Orrin Vael",
+  "title": "Archivist of the Hollow Tower",
+  "portrait": [
+   205,
+   150,
+   405,
+   400
+  ],
+  "team": "hero",
+  "ranged": true
+ },
+ "rogue": {
+  "id": "rogue",
+  "name": "Nyx Calloway",
+  "title": "Knife of the Lantern Guild",
+  "portrait": [
+   240,
+   220,
+   440,
+   470
+  ],
+  "team": "hero",
+  "ranged": false
+ },
+ "ratman": {
+  "id": "ratman",
+  "name": "Skrit Gnawtooth",
+  "title": "Ratman Warrior",
+  "portrait": [
+   40,
+   180,
+   260,
+   455
+  ],
+  "team": "monster",
+  "faces": "left",
+  "ranged": false
+ },
+ "undead": {
+  "id": "undead",
+  "name": "The Hollow Sentinel",
+  "title": "Undead Warden",
+  "portrait": [
+   200,
+   170,
+   400,
+   420
+  ],
+  "team": "monster",
+  "faces": "left",
+  "ranged": false
+ }
+}
